@@ -100,13 +100,13 @@ public class DebugConsole : MonoBehaviour
         {
             if (s_Instance == null)
             {
-                s_Instance = FindObjectOfType(typeof(DebugConsole)) as DebugConsole;
+                s_Instance = FindFirstObjectByType<DebugConsole>();
                 if (s_Instance == null)
                 {
                     GameObject console = new GameObject();
                     console.AddComponent<DebugConsole>();
                     console.name = "DebugConsoleController";
-                    s_Instance = FindObjectOfType(typeof(DebugConsole)) as DebugConsole;
+                    s_Instance = FindFirstObjectByType<DebugConsole>();
                     DebugConsole.instance.InitGuis();
                 }
 

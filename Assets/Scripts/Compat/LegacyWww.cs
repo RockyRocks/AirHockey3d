@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -10,28 +11,58 @@ using UnityEngine.Networking;
 public class WWW : CustomYieldInstruction, IDisposable
 {
 	readonly UnityWebRequest request;
+	readonly string requestUrl;
 
 	public WWW(string url)
 	{
-		request = UnityWebRequest.Get(url);
+		requestUrl = url ?? string.Empty;
+		request = UnityWebRequest.Get(requestUrl);
 		request.SendWebRequest();
 	}
 
 	public WWW(string url, WWWForm form)
 	{
-		request = UnityWebRequest.Post(url, form);
+		requestUrl = url ?? string.Empty;
+		request = UnityWebRequest.Post(requestUrl, form);
 		request.SendWebRequest();
 	}
 
 	public WWW(string url, byte[] postData, Hashtable headers)
 	{
-		request = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPOST);
+		requestUrl = url ?? string.Empty;
+		request = new UnityWebRequest(requestUrl, UnityWebRequest.kHttpVerbPOST);
 		request.uploadHandler = new UploadHandlerRaw(postData ?? Array.Empty<byte>());
 		request.downloadHandler = new DownloadHandlerBuffer();
 		request.disposeUploadHandlerOnDispose = true;
 		request.disposeDownloadHandlerOnDispose = true;
 		CopyHeaders(headers);
 		request.SendWebRequest();
+	}
+
+	public string url
+	{
+		get { return requestUrl; }
+	}
+
+	public AssetBundle assetBundle
+	{
+		get
+		{
+			if (request != null && request.isDone && request.downloadHandler is DownloadHandlerAssetBundle)
+				return DownloadHandlerAssetBundle.GetContent(request);
+			return null;
+		}
+	}
+
+	public Dictionary<string, string> responseHeaders
+	{
+		get
+		{
+			if (request == null)
+				return new Dictionary<string, string>();
+			Dictionary<string, string> headers = request.GetResponseHeaders();
+			return headers ?? new Dictionary<string, string>();
+		}
 	}
 
 	public override bool keepWaiting
@@ -82,5 +113,20 @@ public class WWW : CustomYieldInstruction, IDisposable
 				continue;
 			request.SetRequestHeader(entry.Key.ToString(), entry.Value.ToString());
 		}
+	}
+}
+
+/// <summary>
+/// No-op stand-in for Application.ExternalEval / ExternalCall removed in Unity 6.
+/// Keeps legacy Facebook and Oddz WebPlayer call sites compiling.
+/// </summary>
+public static class LegacyWebPlayer
+{
+	public static void Eval(string script)
+	{
+	}
+
+	public static void Call(string functionName, params object[] args)
+	{
 	}
 }

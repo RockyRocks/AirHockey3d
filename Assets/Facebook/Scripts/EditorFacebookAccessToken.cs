@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using Facebook;
 using UnityEngine;
@@ -32,8 +32,12 @@ public class EditorFacebookAccessToken : MonoBehaviour
             yield break;
         }
 
-        fbSkin = www.assetBundle.mainAsset as GUISkin;
-        www.assetBundle.Unload(false);
+        if (www.assetBundle != null)
+        {
+            fbSkin = www.assetBundle.mainAsset as GUISkin;
+            www.assetBundle.Unload(false);
+        }
+        www.Dispose();
     } 
 
     void OnGUI()
