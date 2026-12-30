@@ -82,11 +82,11 @@ AirHockey3d/
 
 ## Known Issues & Open Work
 
-Active bugs, Unity 6 follow-ups (legacy WebPlayer shims, CI build settings, AI velocity sampling, UI input isolation, and third-party asset cleanup) are tracked in [GitHub Issues](https://github.com/RockyRocks/AirHockey3d/issues).
+Remaining enhancements, legacy asset cleanup, and editor validation notes are tracked in [GitHub Issues](https://github.com/RockyRocks/AirHockey3d/issues).
 
 ## Third-Party Assets
 
-Original game code and documentation are licensed under the MIT License. Bundled third-party packages under `Assets/` (including HOTween/Holoville [MIT], FX Pack / `SmoothCameraOrbit.cs`, legacy Facebook SDK, SimpleJSON, and Unity Standard Assets Image Effects) remain under their respective original licenses and notices.
+Original game code and documentation are licensed under the MIT License. Bundled third-party packages under `Assets/` remain under their respective original licenses and notices — see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete inventory.
 
 ## License
 

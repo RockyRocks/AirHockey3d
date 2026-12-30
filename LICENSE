@@ -32,4 +32,4 @@ or other AI/ML model without prior intimation to:
 
 Note on third-party assets: Bundled third-party components under
 Assets/ retain their respective original licenses and notices (see
-README.md and issue #12 for details).
+THIRD_PARTY_NOTICES.md for details).
