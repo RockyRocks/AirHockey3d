@@ -32,9 +32,7 @@ public class CiBuildProfile : IPreprocessBuildWithReport
 			: NamedBuildTarget.Android;
 		PlayerSettings.SetScriptingBackend(
 			named,
-			prod || report.summary.platform == BuildTarget.iOS
-				? ScriptingImplementation.IL2CPP
-				: ScriptingImplementation.Mono2x);
+			ScriptingImplementation.IL2CPP);
 		PlayerSettings.SetIl2CppCompilerConfiguration(
 			named,
 			prod ? Il2CppCompilerConfiguration.Release : Il2CppCompilerConfiguration.Debug);

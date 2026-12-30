@@ -52,8 +52,11 @@ jobs:
           fi
           echo "unity=$unity" >> "$GITHUB_OUTPUT"
           echo "android=$android" >> "$GITHUB_OUTPUT"
-          if [ "$unity" != "true" ] || [ "$android" != "true" ]; then
+          if [ "$unity" != "true" ]; then
             exit 1
+          fi
+          if [ "$android" != "true" ]; then
+            echo "::warning::Android keystore secrets are not configured. Skipping Android release bundle; iOS Xcode project export can still run."
           fi
 
   android:
@@ -97,7 +100,8 @@ jobs:
           retention-days: 30
 
   ios:
-    name: iOS release project
+    # Exports an Xcode project on Linux; archiving/signing an .ipa requires a macOS runner.
+    name: iOS Xcode project export
     needs: [rules, license]
     if: needs.license.outputs.unity == 'true'
     runs-on: ubuntu-latest
@@ -132,7 +136,7 @@ jobs:
   publish:
     name: Attach release files
     needs: [android, ios]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && (needs.android.result == 'success' || needs.ios.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

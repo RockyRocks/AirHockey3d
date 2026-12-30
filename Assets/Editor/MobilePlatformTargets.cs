@@ -14,12 +14,7 @@ public class MobilePlatformTargets : IPreprocessBuildWithReport
 		Apply();
 	}
 
-	[InitializeOnLoadMethod]
-	static void ApplyOnLoad()
-	{
-		Apply();
-	}
-
+	[MenuItem("AirHockey3d/Apply Mobile Platform Targets")]
 	public static void Apply()
 	{
 		PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel31;
