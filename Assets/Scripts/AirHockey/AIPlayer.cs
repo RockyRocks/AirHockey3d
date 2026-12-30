@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using System.Collections;
 using System.IO;
 public class AIPlayer : PlayerController {
@@ -20,6 +20,7 @@ public class AIPlayer : PlayerController {
 	// AI Player Initial Spawning Position
 		this.InitialPosition = new Vector3 (0f, 0f, 3.6f);
 		this.transform.position = InitialPosition;
+		this.Last_Position = InitialPosition;
 		GameObject puckObject = GameObject.FindGameObjectWithTag("Puck");
 		if (puckObject != null)
 			Puck = puckObject.GetComponent<PuckBehaviour>();
@@ -52,8 +53,9 @@ public class AIPlayer : PlayerController {
             return;
 
 		
-		if (IsPuckHit == true || this.GetComponent<Rigidbody>().linearVelocity != Vector3.zero) {
-			this.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+		Rigidbody body = GetComponent<Rigidbody>();
+		if (body != null && (IsPuckHit == true || body.linearVelocity != Vector3.zero)) {
+			body.linearVelocity = Vector3.zero;
 			IsPuckHit=false;
 		}
         var puckVelocity = Puck.GetComponent<Rigidbody>().linearVelocity;
@@ -61,6 +63,7 @@ public class AIPlayer : PlayerController {
         if (puckVelocity.z > 4 || puckVelocity.z < -3) {
             this.AI_Defense(AiPlayerPosition.x, AiPlayerPosition.z,
                              PuckPosition.x, PuckPosition.z, puckVelocity.z);
+            SampleMotion();
             return;
         }
 		// make decision

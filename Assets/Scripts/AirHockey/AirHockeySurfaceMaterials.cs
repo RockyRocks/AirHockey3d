@@ -93,13 +93,13 @@ public static class AirHockeySurfaceMaterials
 			string name = collider.gameObject.name;
 			string tag = collider.gameObject.tag;
 			if (tag == "Puck")
-				collider.material = Puck;
+				collider.sharedMaterial = Puck;
 			else if (tag == "Player" || tag == "AIPlayer")
-				collider.material = Mallet;
+				collider.sharedMaterial = Mallet;
 			else if (collider.gameObject.layer == wallLayer || NameLooksLikeRail(name))
-				collider.material = Rail;
+				collider.sharedMaterial = Rail;
 			else if (NameLooksLikeTable(name))
-				collider.material = Table;
+				collider.sharedMaterial = Table;
 		}
 	}
 

@@ -204,12 +204,17 @@ public class AuthoritativeMatch : MonoBehaviour
 		float nextX;
 		float nextZ;
 		float speed = TableRules.MaxPaddleSpeed * (ingress.SpeedScale <= 0f ? 1f : ingress.SpeedScale);
-		TableRules.StepTowards(paddle.position.x, paddle.position.z, x, z, Time.fixedDeltaTime, speed, out nextX, out nextZ);
-		Vector3 position = paddle.position;
-		position.x = nextX;
-		position.y = 0f;
-		position.z = nextZ;
-		paddle.position = position;
+		Rigidbody body = paddle.GetComponent<Rigidbody>();
+		Vector3 origin = body != null ? body.position : paddle.position;
+		TableRules.StepTowards(origin.x, origin.z, x, z, Time.fixedDeltaTime, speed, out nextX, out nextZ);
+		Vector3 position = new Vector3(nextX, 0f, nextZ);
+		if (body != null)
+			body.MovePosition(position);
+		else
+			paddle.position = position;
+		PlayerController controller = paddle.GetComponent<PlayerController>();
+		if (controller != null)
+			controller.SampleMotionAt(position);
 	}
 
 	void BindTable()

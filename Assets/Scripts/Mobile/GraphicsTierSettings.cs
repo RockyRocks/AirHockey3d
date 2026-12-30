@@ -46,7 +46,6 @@ public static class GraphicsTierSettings
 			QualitySettings.pixelLightCount = 0;
 			QualitySettings.shadows = ShadowQuality.Disable;
 			QualitySettings.anisotropicFiltering = AnisotropicFiltering.Disable;
-			QualitySettings.antiAliasing = 0;
 		}
 		else if (tier == GraphicsTier.Medium)
 		{
@@ -55,7 +54,6 @@ public static class GraphicsTierSettings
 			QualitySettings.pixelLightCount = 1;
 			QualitySettings.shadows = ShadowQuality.Disable;
 			QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
-			QualitySettings.antiAliasing = 0;
 		}
 		else
 		{
@@ -65,7 +63,6 @@ public static class GraphicsTierSettings
 			QualitySettings.shadows = ShadowQuality.HardOnly;
 			QualitySettings.shadowDistance = 18f;
 			QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
-			QualitySettings.antiAliasing = 2;
 		}
 
 		SetHeavyEffects(tier == GraphicsTier.High && !Application.isMobilePlatform);

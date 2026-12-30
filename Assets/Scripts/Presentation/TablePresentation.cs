@@ -36,6 +36,7 @@ public class TablePresentation : MonoBehaviour
 			Camera camera = cameras[i];
 			if (camera == null)
 				continue;
+			camera.allowDynamicResolution = renderScale < 0.999f;
 			camera.allowHDR = tier != GraphicsTier.Low;
 			camera.allowMSAA = msaa > 0;
 			if (camera.clearFlags == CameraClearFlags.SolidColor || camera.clearFlags == CameraClearFlags.Skybox)
@@ -73,6 +74,15 @@ public class TablePresentation : MonoBehaviour
 			saturation = 1.28f;
 			contrast = 1.1f;
 			vignette = 0.3f;
+		}
+	}
+
+	void OnDestroy()
+	{
+		if (gradeMaterial != null)
+		{
+			Destroy(gradeMaterial);
+			gradeMaterial = null;
 		}
 	}
 
@@ -131,7 +141,10 @@ public class TablePresentation : MonoBehaviour
 		if (tag == "AIPlayer")
 			return opponentMaterial;
 		string lower = target.name.ToLowerInvariant();
-		if (lower.Contains("table") || lower.Contains("board") || lower.Contains("rink"))
+		if (lower.Contains("wall") || lower.Contains("rail") || lower.Contains("goal") || lower.Contains("post")
+			|| lower.Contains("score") || lower.Contains("text") || lower.Contains("ui") || lower.Contains("light"))
+			return null;
+		if (lower.Contains("table") || lower.Contains("rink") || lower == "plane" || lower == "board")
 			return rinkMaterial;
 		return null;
 	}

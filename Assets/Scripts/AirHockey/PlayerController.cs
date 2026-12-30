@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour {
 	{
 		this.InitialPosition = new Vector3 (0f, 0f, -4f);
 		this.transform.position = InitialPosition;
+		this.Last_Position = InitialPosition;
 		// new spring joint
 		if (springJoint != null)
 		{
@@ -40,7 +41,7 @@ public class PlayerController : MonoBehaviour {
 	}
 	// Update is called once per frame
 	void Update () {
-		if (AuthoritativeMatch.BottomSlotIsRemote)
+		if (AuthoritativeMatch.BottomSlotIsRemote || PlayShell.IsMenuOpen)
 			return;
 		if (Camera.main == null)
 			return;
@@ -64,9 +65,12 @@ public class PlayerController : MonoBehaviour {
 
 	void FixedUpdate()
 	{
-		if (IsPuckHit == true || GetComponent<Rigidbody>().linearVelocity!=Vector3.zero ) 
+		if (AuthoritativeMatch.BottomSlotIsRemote)
+			return;
+		Rigidbody body = GetComponent<Rigidbody>();
+		if (body != null && (IsPuckHit == true || body.linearVelocity != Vector3.zero)) 
 		{
-			GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+			body.linearVelocity = Vector3.zero;
 			IsPuckHit=false;
 		}
 		if (hasDesiredPaddle)
@@ -78,9 +82,19 @@ public class PlayerController : MonoBehaviour {
 			Vector3 position = driven.position;
 			position.x = nextX;
 			position.z = nextZ;
-			driven.position = position;
+			if (driven == transform && body != null)
+			{
+				body.MovePosition(position);
+				SampleMotionAt(position);
+			}
+			else
+			{
+				driven.position = position;
+				SampleMotion();
+			}
 			if (AuthoritativeMatch.Instance != null)
 				AuthoritativeMatch.Instance.SubmitLocalPaddle(nextX, nextZ);
+			return;
 		}
 		SampleMotion();
 	}
@@ -102,7 +116,12 @@ public class PlayerController : MonoBehaviour {
 	{
 		// have to change this form of code to reflect AIplayer too
 		this.transform.position = InitialPosition;
-		this.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+		this.Last_Position = InitialPosition;
+		PlanarVelocity = Vector3.zero;
+		speed = 0f;
+		Rigidbody body = GetComponent<Rigidbody>();
+		if (body != null)
+			body.linearVelocity = Vector3.zero;
 	}
 	public Vector3 HumanPlayer
 	{
@@ -128,12 +147,23 @@ public class PlayerController : MonoBehaviour {
 
 	protected void SampleMotion()
 	{
-		Vector3 now = transform.position;
+		SampleMotionAt(transform.position);
+	}
+
+	public void SampleMotionAt(Vector3 currentPosition)
+	{
 		float step = Time.fixedDeltaTime > 0f ? Time.fixedDeltaTime : Time.deltaTime;
-		PlanarVelocity = (now - Last_Position) / step;
+		if (step <= 0f)
+		{
+			PlanarVelocity = Vector3.zero;
+			speed = 0f;
+			Last_Position = currentPosition;
+			return;
+		}
+		PlanarVelocity = (currentPosition - Last_Position) / step;
 		PlanarVelocity.y = 0f;
 		speed = PlanarVelocity.magnitude;
-		Last_Position = now;
+		Last_Position = currentPosition;
 	}
 }
 

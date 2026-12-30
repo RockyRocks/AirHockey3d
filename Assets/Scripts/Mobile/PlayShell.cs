@@ -15,6 +15,8 @@ public class PlayShell : MonoBehaviour
 		Practice
 	}
 
+	public static bool IsMenuOpen { get; private set; }
+
 	Panel panel;
 	int coachStep;
 	int goalsAtStart;
@@ -38,7 +40,12 @@ public class PlayShell : MonoBehaviour
 		panel = PlayerPrefs.GetInt(FtueKey, 0) == 1 ? Panel.Practice : Panel.Welcome;
 		if (panel == Panel.Welcome)
 			ServerAiDriver.Difficulty = AiDifficulty.Easy;
-		menuOpen = true;
+		SetMenuOpen(true);
+	}
+
+	void OnDestroy()
+	{
+		IsMenuOpen = false;
 	}
 
 	void Update()
@@ -54,7 +61,7 @@ public class PlayShell : MonoBehaviour
 			PlayerPrefs.SetInt(FtueKey, 1);
 			PlayerPrefs.Save();
 			panel = Panel.Practice;
-			menuOpen = true;
+			SetMenuOpen(true);
 			coachStep = 3;
 		}
 	}
@@ -78,14 +85,14 @@ public class PlayShell : MonoBehaviour
 		{
 			DrawBanner(x, top, width, 88f * scale, CoachText(), scale);
 			if (GUI.Button(new Rect(x, top + 96f * scale, 140f * scale, 48f * scale), "Menu", buttonStyle))
-				menuOpen = true;
+				SetMenuOpen(true);
 			return;
 		}
 
 		if (!menuOpen)
 		{
 			if (GUI.Button(new Rect(left, top, 140f * scale, 52f * scale), "Menu", buttonStyle))
-				menuOpen = true;
+				SetMenuOpen(true);
 			return;
 		}
 
@@ -146,7 +153,7 @@ public class PlayShell : MonoBehaviour
 		malletAtStart = MalletPosition();
 		coachStep = 0;
 		panel = Panel.Tutorial;
-		menuOpen = false;
+		SetMenuOpen(false);
 		ResetPuck();
 	}
 
@@ -162,13 +169,19 @@ public class PlayShell : MonoBehaviour
 		ServerAiDriver.Difficulty = difficulty;
 		AuthoritativeMatch.AiControlsTop = true;
 		panel = Panel.Practice;
-		menuOpen = false;
+		SetMenuOpen(false);
 		ResetPuck();
 	}
 
 	void CloseMenu()
 	{
-		menuOpen = false;
+		SetMenuOpen(false);
+	}
+
+	void SetMenuOpen(bool open)
+	{
+		menuOpen = open;
+		IsMenuOpen = open;
 	}
 
 	static void ResetPuck()

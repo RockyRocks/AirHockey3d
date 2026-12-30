@@ -103,6 +103,8 @@ public class GameInput : MonoBehaviour
 	//private Vector3 Previous_position;
 	void CheckInputs()
 	{
+		if (PlayShell.IsMenuOpen)
+			return;
 		Vector2 screen;
 		bool pointerHeld;
 		if (PointerInput.TryGet(out screen, out pointerHeld) && PointerInput.IsPressed() && Camera.main != null && Puck.Get() != null)
