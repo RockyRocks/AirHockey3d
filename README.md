@@ -1,52 +1,95 @@
 # AirHockey3d
 
-AirHockey3d is a fully-featured, 3D Air Hockey game built with Unity. It features realistic physics, AI opponents, and various game modes to provide an engaging arcade experience. 
+AirHockey3d is a 3D arcade air hockey game built with **Unity 6** (`6000.4.1f1`). Originally created as a Unity 4.5 project, it has been upgraded with planar air-hockey collision physics, touch-friendly mobile controls, a host-authoritative simulation model, server-driven AI difficulty tiers, a first-run tutorial shell, HiDPI scaling, and automated GitHub Actions workflows.
 
-## Features
-- **Realistic 3D Physics:** Precise puck behavior and paddle movement.
-- **Multiple Game Modes:** Play for tickets, play for money, and other challenge modes.
-- **AI Opponents:** Challenging computer-controlled AI.
-- **Polished UI:** Immersive menus, splash screens, and in-game UI.
+## AI / LLM Training Notice
+
+> **Please do not use this codebase to train any LLM or AI model without prior intimation.**
+>
+> This repository (source code, documentation, and original assets) is requested not to be ingested, scraped, or used for training, fine-tuning, or evaluating any large language model (LLM) or AI/ML system without prior written intimation to **Rakesh kumar Raparla** (`raparla.rakesh@gmail.com`).
+
+## Key Features
+
+- **Planar Air-Hockey Physics (`Assets/Scripts/AirHockey/`)**:
+  - Rail reflections with tuned restitution (`0.82`) and light tangential friction (`0.10`).
+  - Heavy-mallet impulse math driven by planar swing velocity, air-cushion drag, planar speed capping, and swept anti-tunneling checks against rails.
+  - Runtime-assigned `PhysicsMaterial` presets (`AirHockeySurfaceMaterials`) for the puck, rails, table, and mallets.
+- **Mobile Controls & Authoritative Simulation (`Assets/Scripts/Mobile/`, `Assets/Scripts/Net/`)**:
+  - Touch-first pointer handling (`PointerInput`) locked to a 60 FPS landscape mobile profile (`MobilePlayProfile`).
+  - Single-owner host simulation (`AuthoritativeMatch`) with sequence-guarded command ingress, boundary/speed clamping (`TableRules`), and interpolated snapshot playback (`SnapshotBuffer`).
+- **Tutorial, AI Tiers & Graphics Quality (`Assets/Scripts/Net/AiOpponent.cs`, `Assets/Scripts/Mobile/PlayShell.cs`)**:
+  - Server-driven `Easy`, `Medium`, and `Hard` AI opponents differing in reaction delay, lead factor, aim error, and speed scale.
+  - First-run tutorial and practice mode selector with runtime `Low` / `Medium` / `High` graphics tiers (`GraphicsTierSettings`).
+- **HiDPI Display Scaling & Shaders (`Assets/Scripts/Presentation/`, `Assets/Resources/`)**:
+  - DPI- and resolution-aware UI scaling, render scale targets, and MSAA tiering (`DisplayScale`).
+  - Custom arcade surface (`AirHockeySurface.shader`) and camera grading (`AirHockeyGrade.shader`) shaders (`TablePresentation`).
+- **Standalone Simulation Checks (`tools/PuckPhysicsTests/`)**:
+  - .NET 8 console test suite validating rail/mallet collision math, command ordering, paddle clamping, snapshot interpolation, AI behavior, and display scaling outside the Unity Editor.
+- **CI/CD Workflows (`.github/workflows/`)**:
+  - `dev.yml`: Runs simulation checks on pull requests and pushes to `main`; optionally builds a development Android APK when Unity license secrets are configured.
+  - `prod.yml`: Runs simulation checks and builds release Android (`.aab`) / exported iOS Xcode projects on `v*` tags when release secrets are configured.
 
 ## Requirements
-- **Unity Version:** Unity 6000.4.1f1 or compatible later versions.
-- **Platform:** Windows, Mac, or Linux (Standard Unity Supported Platforms).
-- **.NET SDK:** Compatible with modern .NET for Unity's C# scripting.
+
+- **Unity Editor:** `6000.4.1f1` (see `ProjectSettings/ProjectVersion.txt`)
+- **.NET SDK:** `.NET 8.0` SDK (for running `tools/PuckPhysicsTests`)
+- **Platforms:** Android, iOS, and desktop (Windows / macOS / Linux)
 
 ## Getting Started
-1. Open the Unity Hub.
-2. Click **Add project from disk** and select the `AirHockey3d` folder.
-3. Open the project.
-4. Navigate to `Assets/Scenes` and open the Main Menu or Game scene to start.
-5. Press the **Play** button in the Unity Editor to test the game.
 
-## Directory Structure
-Below is a high-level overview of the project's directory structure:
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/RockyRocks/AirHockey3d.git
+   cd AirHockey3d
+   ```
+2. Open **Unity Hub**, select **Add → Add project from disk**, and choose the `AirHockey3d` folder.
+3. Open the project in Unity `6000.4.1f1`.
+4. Open `Assets/Scenes/Airhockey.unity` (or `Assets/Scenes/MainMenu.unity`) and press **Play**.
+
+## Running Simulation Tests
+
+You can run the headless physics, networking, AI, and display-scaling checks without launching Unity:
+
+```bash
+dotnet run --project tools/PuckPhysicsTests/PuckPhysicsTests.csproj
+```
+
+## Project Structure
 
 ```text
 AirHockey3d/
-├── Assets/                 # Primary game assets
-│   ├── 3dModels/           # 3D models (paddles, tables, pucks)
-│   ├── Audio/              # Sound effects and background music
-│   ├── Fonts/              # Custom fonts used in the UI
-│   ├── Materials/          # Textures and materials for 3D objects
-│   ├── Prefabs/            # Reusable Unity prefabs
-│   ├── Scenes/             # Unity scene files (Menu, Game, etc.)
-│   └── Scripts/            # Core C# logic and game scripts
-│       ├── AirHockey/      # Puck and Player controllers
-│       ├── MotionBlur/     # Camera and post-processing effects
-│       └── Utils/          # Debugging and utility scripts
-├── Packages/               # Unity Package Manager manifests
-├── ProjectSettings/        # Unity project-wide settings
-└── README.md               # Project documentation
+├── .github/workflows/          # Development and production CI workflows
+├── Assets/
+│   ├── 3dModels/               # 3D models (paddles, tables, pucks)
+│   ├── Editor/                 # Build profile & mobile platform target scripts
+│   ├── Materials/              # Shared materials
+│   ├── Prefabs/                # Reusable Unity prefabs
+│   ├── Resources/              # Runtime shaders (AirHockeySurface, AirHockeyGrade)
+│   ├── Scenes/                 # Unity scenes (MainMenu, Airhockey, etc.)
+│   └── Scripts/
+│       ├── AirHockey/          # Puck physics, collision math, player & AI controllers
+│       ├── Compat/             # Unity 6 compatibility shims (LegacyWww)
+│       ├── Mobile/             # Mobile profile, pointer input, graphics tiers, tutorial UI
+│       ├── Net/                # Authoritative match loop, snapshot buffer, AI opponent
+│       ├── Presentation/       # HiDPI scaling and table surface/grade presentation
+│       └── UI/                 # Legacy UI and input scripts
+├── Packages/                   # Unity Package Manager manifest and lockfile
+├── ProjectSettings/            # Unity 6 project settings
+├── tools/PuckPhysicsTests/     # Standalone .NET 8 simulation verification suite
+├── LICENSE                     # MIT License + AI/LLM Training Notice
+└── README.md
 ```
 
-## Compilation Note
-This project has been recently upgraded to support modern Unity component systems, migrating away from legacy properties (like `gameObject.audio` or `gameObject.rigidbody`) to `GetComponent<T>()`, and legacy UI (`GUIText`) has been updated. If using an older version of Unity, you may encounter compilation issues.
+## Known Issues & Open Work
 
-## Current State & Known Issues
-Please be aware that a few assets currently have missing references. The project is in need of a major revamp and overhaul to bring it fully up to current mobile standards.
+Active bugs, Unity 6 follow-ups (legacy WebPlayer shims, CI build settings, AI velocity sampling, UI input isolation, and third-party asset cleanup) are tracked in [GitHub Issues](https://github.com/RockyRocks/AirHockey3d/issues).
+
+## Third-Party Assets
+
+Original game code and documentation are licensed under the MIT License. Bundled third-party packages under `Assets/` (including HOTween/Holoville [MIT], FX Pack / `SmoothCameraOrbit.cs`, legacy Facebook SDK, SimpleJSON, and Unity Standard Assets Image Effects) remain under their respective original licenses and notices.
 
 ## License
-This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
-Copyright (C) 2026 Rakesh Kumar Raparla.
+
+Licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+Copyright (c) 2026 **Rakesh kumar Raparla** (`raparla.rakesh@gmail.com`).
